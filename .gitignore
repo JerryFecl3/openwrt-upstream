@@ -1,0 +1,9 @@
+/work/
+/sdk/
+/out/
+/tools/
+__pycache__/
+*.key
+*.apk
+*.pem
+!keys/upstream.pem

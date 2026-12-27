@@ -1,0 +1,87 @@
+name: Build rtp2httpd
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        description: Sign and publish after all architectures succeed
+        default: false
+permissions:
+  contents: read
+concurrency: rtp2httpd
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    outputs:
+      arches: ${{ steps.bundle.outputs.arches }}
+      tag: ${{ steps.bundle.outputs.tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: JerryFecl3/openwrt-feed
+          ref: 0309d9d9c1f36e559464c2e2e7cd8bb37de5cb41
+          path: tools
+          persist-credentials: false
+      - id: bundle
+        run: python3 build.py bundle
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: source
+          path: out/source.tar.gz
+          retention-days: 3
+  build:
+    needs: source
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ${{ fromJSON(needs.source.outputs.arches) }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: source
+      - run: |
+          tar -xf source.tar.gz --strip-components=1
+          tar -xf recipes.tar
+          python3 build.py build "${{ matrix.arch }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: apk-${{ matrix.arch }}
+          path: out/*.apk
+          if-no-files-found: error
+          retention-days: 3
+  release:
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    needs: [source, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: JerryFecl3/openwrt-feed
+          ref: 0309d9d9c1f36e559464c2e2e7cd8bb37de5cb41
+          path: tools
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          merge-multiple: true
+          path: out
+      - run: python3 tools/sdk.py tools
+      - run: python3 build.py sign
+        env:
+          SIGNING_KEY: ${{ secrets.APK_SIGNING_KEY }}
+      - run: |
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "$TAG" --notes-file packages/rtp2httpd/RELEASE.md \
+            out/*.apk out/manifest.json out/manifest.sig out/source.tar.gz \
+            packages/rtp2httpd/{LICENSE,AUTHORS,THIRD_PARTY_NOTICES}
+        env:
+          TAG: ${{ needs.source.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,8 @@
+repo = "stackia/rtp2httpd"
+version = "3.18.1"
+revision = 2
+source_sha256 = "2902c9409dec7c547f2b4f6d384ad3f91fb8eef559306d63a21fd7e63f560d87"
+luci_commit = "eb5f9cd59706ec37c3b49a28b1bd38b8058363d4"
+luci_sha256 = "cdc1403cafc43207f77e68f0c48f54cc92a5c33b1d4616a9369c75120eb3ed22"
+native = ["rtp2httpd"]
+noarch = ["luci-app-rtp2httpd", "luci-i18n-rtp2httpd-zh-cn"]
