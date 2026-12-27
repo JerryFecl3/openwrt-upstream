@@ -74,7 +74,8 @@ def prepare(arch):
         (folder / "Makefile").write_text(text)
     core = WORK / "rtp2httpd"
     shutil.copy(BASE / "THIRD_PARTY_NOTICES", core)
-    src = core / "source"
+    # Keep upstream Makefiles outside SDK package discovery.
+    src = WORK / "source"
     src.mkdir()
     require(sha(Path("upstream.tar.gz")) == PKG["source_sha256"], "wrong source")
     run("tar", "-xf", "upstream.tar.gz", "--strip-components=1", "-C", src)
@@ -84,8 +85,7 @@ def prepare(arch):
             "luci-" + PKG["luci_commit"] + "/modules/luci-base/src")
         tool = WORK / ("luci-" + PKG["luci_commit"]) / "modules/luci-base/src"
         run("make", "-C", tool, "po2lmo")
-        ui = WORK / "luci-app-rtp2httpd/ui"
-        shutil.copytree(src / "openwrt-support/luci-app-rtp2httpd", ui)
+        ui = src / "openwrt-support/luci-app-rtp2httpd"
         run(tool / "po2lmo", ui / "po/zh_Hans/rtp2httpd.po",
             WORK / "luci-i18n-rtp2httpd-zh-cn/rtp2httpd.zh-cn.lmo")
     return recipes

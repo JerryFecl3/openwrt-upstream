@@ -17,7 +17,7 @@ endef
 
 define Package/luci-app-rtp2httpd/install
 	$(INSTALL_DIR) $(1)/www
-	$(CP) ./ui/htdocs/. $(1)/www/
-	$(CP) ./ui/root/. $(1)/
+	$(CP) ../source/openwrt-support/luci-app-rtp2httpd/htdocs/. $(1)/www/
+	$(CP) ../source/openwrt-support/luci-app-rtp2httpd/root/. $(1)/
 endef
 $(eval $(call BuildPackage,luci-app-rtp2httpd))

@@ -18,7 +18,7 @@ endef
 
 define Build/Prepare
 	$(INSTALL_DIR) $(PKG_BUILD_DIR)
-	$(CP) ./source/. $(PKG_BUILD_DIR)/
+	$(CP) ../source/. $(PKG_BUILD_DIR)/
 endef
 
 CMAKE_OPTIONS += -DENABLE_AGGRESSIVE_OPT=ON
@@ -30,11 +30,11 @@ endef
 
 define Package/rtp2httpd/install
 	$(INSTALL_DIR) $(1)/etc/init.d $(1)/etc/config $(1)/usr/bin $(1)/usr/share/doc/rtp2httpd
-	$(INSTALL_CONF) ./source/openwrt-support/rtp2httpd/files/rtp2httpd.conf $(1)/etc/config/rtp2httpd
-	$(INSTALL_CONF) ./source/rtp2httpd.conf $(1)/etc/rtp2httpd.conf
-	$(INSTALL_BIN) ./source/openwrt-support/rtp2httpd/files/rtp2httpd.init $(1)/etc/init.d/rtp2httpd
+	$(INSTALL_CONF) ../source/openwrt-support/rtp2httpd/files/rtp2httpd.conf $(1)/etc/config/rtp2httpd
+	$(INSTALL_CONF) ../source/rtp2httpd.conf $(1)/etc/rtp2httpd.conf
+	$(INSTALL_BIN) ../source/openwrt-support/rtp2httpd/files/rtp2httpd.init $(1)/etc/init.d/rtp2httpd
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/rtp2httpd $(1)/usr/bin
-	$(INSTALL_DATA) ./source/LICENSE ./source/AUTHORS ./THIRD_PARTY_NOTICES $(1)/usr/share/doc/rtp2httpd/
+	$(INSTALL_DATA) ../source/LICENSE ../source/AUTHORS ./THIRD_PARTY_NOTICES $(1)/usr/share/doc/rtp2httpd/
 endef
 
 $(eval $(call BuildPackage,rtp2httpd))
